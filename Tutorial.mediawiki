@@ -1,0 +1,5 @@
+The '''Artiatomi''' tutorial can be built using the cmake-target Tutorial.
+
+```bash
+make Tutorial
+```

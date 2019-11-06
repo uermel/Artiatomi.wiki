@@ -1,0 +1,46 @@
+'''Markerfiles''' are files of the [[EM (file format)| *.em format]]. A markerfile contains information about the clicked positions of fiducials for each projection of a tilt stack, and their corrected positions after 3D-alignment using [[Clicker]].
+
+==Specification==
+
+Markerfiles are 10 x N x M matrices of type double for N projections and M fiducials. For each projection, the following information is stored:
+
+{| class="wikitable"
+|-
+! Row !! Content
+|-
+| 1 || Clicked or 3D-aligned tilt angle of the projection in degrees
+|-
+| 2 || x-position of fiducial in micrograph
+|-
+| 3 || y-position of fiducial in micrograph
+|-
+| 4 || not used
+|-
+| 5 || X-shift in pixels
+|-
+| 6 || Y-shift in pixels
+|-
+| 7 || not used
+|-
+| 8 || not used
+|-
+| 9 || Magnification change (image scaling factor)
+|-
+| 10 || In-plane image rotation angle
+|}
+
+'''Although the third dimension is used for each fiducial, EmSART reads the tilt series alignment information from the first fiducial only.'''
+
+==Marker files from IMOD==
+
+IMOD alignments can be converted to marker files using the MATLAB script '''artia.em.imod2emsart'''. 
+
+Example: 
+```matlab
+    m = artia.em.imod2emsart('FILENAMEBASE');
+    artia.marker.write(m, 'markerfile.em');
+```
+
+But this method is sometimes problematic due to different coordinate systems and one might end up with a reconstruction of wrong handedness.
+
+Another approach is to take the positions of the fiducials tracked by IMOD ('filename.fid') and load these as markerfile in Clicker and then run the normal tilt series alignment routines as for Clicker-clicked fiducials. (Or do the alignment with the command line tool MarkerAlignment.) To work properly, the file 'filename.tlt', a text file with the tilt angles, and 'filename.prexg' containing the pre-alignment information must also be present in the same folder as 'filename.fid'.

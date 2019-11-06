@@ -1,0 +1,8 @@
+Welcome to the Artiatomi wiki!
+
+* [[File formats]]
+* [[File specifications]]
+* [[Software]]
+* [[Good practice]]
+* [[Tutorial]]
+* [[Tilt series alignment geometry]]

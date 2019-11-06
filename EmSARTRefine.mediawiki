@@ -1,0 +1,326 @@
+'''EmSARTRefine''' matches a pre-oriented reference volume to individual locations of subtomograms on the projections of the corresponding tilt-series and locally refines the tilt-series alignment based on that.
+
+==Installation==
+===System Requirements===
+* Nvidia CUDA 8.0 toolkit 
+* Multiple GPUs with a total memory size of the volume to reconstruct (16 or 32 bits per voxel) + some memory for the projection images. (We use four GeForce Titan X with 12 GByte each).
+* Enough RAM on host: There is no hard limit, but the more memory is available, the bigger the reconstruction can be.
+* OpenMPI 1.10.2 installed for multi-GPU support.
+
+==Algorithm==
+
+
+==Parameters==
+===Input to the Program===
+====General Requirements====
+{| class="wikitable"
+|-
+! File !! Format !! Information !! Output from
+|-
+| [[MRC (file format) | tilt-series]] || [[MRC (file format) | .st]] || stack with motion corrected images of the tilt-series || [[ImageStackAlignator]]
+|-
+| [[Marker file | marker-file]] || [[EM (file format) | .em]] || file with alignment information of the tilt-series || [[Clicker]]
+|-
+| [[Motivelist | Motivelist]] || [[EM (file format) | .em]] || file containing the subtomogram locations and orientations || [[SubTomogramAverageMPI]]
+|-
+| [[MRC (file format) | Tomogram]] || [[EM (file format) | .em]] || The 3D-reconstruction to be used for refinement || [[EmSART]]
+|-
+| [[CTF file | CTF-file]] || [[EM (file format) | .em]] || ''optionally:'' file with CTF information for the whole tilt-series || [[CTFDetector]]
+|-
+| [[EmSARTRefine (cfg file) | config-file]] || .cfg || file to set all parameters that are used by the program || by hand 
+|}
+
+====Command Line Input====
+{| class="wikitable"
+|-
+| -n MPIs      || Set a number for MPIs. This describes how many MPI-processes are spawned by the program. The number has to be related to the number of CUDA devices specified in the [[EmSART (cfg file) | config-file]].
+|-
+| -u [[EmSARTRefine (cfg file) | config-file]].      || Give the path to the [[EmSARTRefine (cfg file) | config-file]]. The [[EmSARTRefine (cfg file) | config-file]] contains all further parameters that are necessary for the execution of the program.
+|}
+
+====Config-File Input====
+Detailed descriptions for all parameters in the [[EmSARTRefine (cfg file) | config-file]] can be found on the [[EmSARTRefine (cfg file) | respective page]].
+
+===Output from the Program===
+
+# [[Shift file| Shift-file]] containing the refined alignment for each input subtomogram in [[EM (file format) | .em format]]. 
+# Optional: cross-correlation maps of matching procedure for each projection and particle.
+
+==Usage==
+
+The program can be directly executed from the command line to refine particles from a single tomogram, or it can be executed using a bash-script (.sh-file) to refine particles of multiple tomograms.<br />
+In order to prevent crashes of the program because of a problem with the ssh connection, it is advisable to open a screen on the GPU-machine and to execute the program in the screen.
+
+```bash
+ssh GPU-machine-IP
+screen
+```
+
+The screen will stay active even if the ssh connection gets interrupted. In such a case one can resume the previous session using:
+
+```bash
+screen -r
+```
+
+
+===Command Line Execution for single Refinement - single-GPU===
+In general, execution on a single GPU will be fastest for most applications (i.e. using 8k images, 1k- or 2k-reconstructions and moderate numbers of particles). Execution on multiple GPUs would slow down this process due to the overhead created by splitting the task. Only in special cases (size of reconstruction larger than available GPU RAM) does the execution on multiple GPUs make sense. 
+
+```bash
+ssh GPU-machine-IP
+./EmSARTRefine -u config-file.cfg
+```
+
+
+===Command Line Execution for single Refinement - multiple-GPUs===
+If one wants to use more than one GPU (not recommended in most cases), the program needs to be executed with openMPI:
+
+```bash
+ssh GPU-machine-IP
+mpiexec -n MPIs EmSARTRefine -u config-file.cfg
+```
+
+
+===Python-Script Execution for multiple Refinements===
+
+tbd
+
+===Example===
+
+====Input files:====
+
+* Tilt series stack, '/path/to/tilt-series.em'
+* Marker file for tilt series (3D alignment), '/path/to/marker-file.em'
+* CTF-file for tilt series, '/path/to/ctf-file.em'
+* Unfiltered 2k high-contrast reconstruction (SART or WBP), '/path/to/contrast_recon.em' 
+* Unfiltered 2k CTF-corrected reconstruction (SART), '/path/to/unfiltered_recon.em' 
+* Filtered 2k CTF-corrected reconstruction (SART), '/path/to/filtered_recon.em'
+* Motivelist from [[SubTomogramAverageMPI]] using subtomograms from unfiltered 2k reconstruction, '/path/to/motivelist.em'
+* Reference volume, '/path/to/reference.em'
+
+====Work flow====
+
+*Pick particles in high contrast reconstruction
+*Extract particles from unfiltered CTF-reconstruction
+*Align and average using [[SubTomogramAverageMPI]]
+*Refine with obtained motivelist with filtered CTF-reconstruction
+
+====Important Notes====
+
+* All reconstructions have to be created using the exact same parameters (except CTF-mode and filter settings). These parameters have to be used for refinement as well.
+* The filter settings of the filtered reconstruction and the refinement have to be identical.
+* Important settings for the refinement config:
+** FP16Volume = false
+** WriteVolumeAsFP16 = false
+** ProjectionScaleFactor = 1
+
+====Example Confgis====
+
+'''Unfiltered 2k high-contrast reconstruction'''
+
+```bash
+CudaDeviceID = 0 1 2 3
+Lambda = 1
+Iterations = 1
+ProjectionFile = /path/to/tilt-series
+OutVolumeFile = /path/to/contrast-recon.em
+MarkerFile = /path/to/marker-file.em
+CtfFile =                               # No CTF file is used
+RecDimesions =  1856 1856 400           # Depends on sample
+VolumeShift = 0 0 0                     # Depends on sample
+VoxelSize = 4
+AddTiltAngle = 0
+AddTiltXAngle = 0
+UseFixPsiAngle = false
+PsiAngle = 0
+PhiAngle = 0                            # As determined by Clicker
+OverSampling = 1
+CtfMode = true                          # CTF is corrected
+CTFBetaFac = 0 0 0 0
+Cs = 2.7
+Voltage = 300
+IgnoreZShiftForCTF = false
+CTFSliceThickness = 50
+SkipFilter = true                       # No filter is used
+fourFilterLP = 0
+fourFilterLPS = 0
+fourFilterHP = 0
+fourFilterHPS = 0
+SIRTCount = 10
+CorrectBadPixels = true
+BadPixelValue = 10
+Crop = 50 50 50 50
+CropDim = 10 10 10 10
+DimLength = 50 50
+CutLength = 10 10
+FP16Volume = false
+WriteVolumeAsFP16 = false
+ProjectionScaleFactor = 1
+ProjectionNormalization = std
+WBP = false
+MagAnisotropy = 0 1                    # Should be adjusted for the microscope-specific values
+```
+
+
+'''Unfiltered 2k CTF-corrected reconstruction'''
+
+```bash
+CudaDeviceID = 0 1 2 3
+Lambda = 1
+Iterations = 1
+ProjectionFile = /path/to/tilt-series
+OutVolumeFile = /path/to/contrast-recon.em
+MarkerFile = /path/to/marker-file.em
+CtfFile = /path/to/ctf-file.em
+RecDimesions =  1856 1856 400           # Depends on sample
+VolumeShift = 0 0 0                     # Depends on sample
+VoxelSize = 4
+AddTiltAngle = 0
+AddTiltXAngle = 0
+UseFixPsiAngle = false
+PsiAngle = 0
+PhiAngle = 0                            # As determined by Clicker
+OverSampling = 4
+CtfMode = false                         # CTF is not corrected
+CTFBetaFac = 0 0 0 0
+Cs = 2.7
+Voltage = 300
+IgnoreZShiftForCTF = false
+CTFSliceThickness = 50
+SkipFilter = true                       # No filter is used
+fourFilterLP = 0
+fourFilterLPS = 0
+fourFilterHP = 0
+fourFilterHPS = 0
+SIRTCount = 1
+CorrectBadPixels = true
+BadPixelValue = 10
+Crop = 50 50 50 50
+CropDim = 10 10 10 10
+DimLength = 50 50
+CutLength = 10 10
+FP16Volume = false
+WriteVolumeAsFP16 = false
+ProjectionScaleFactor = 1
+ProjectionNormalization = std
+WBP = false
+MagAnisotropy = 0 1                    # Should be adjusted for the microscope-specific values
+```
+
+
+'''Filtered 2k CTF-corrected reconstruction'''
+
+```bash
+CudaDeviceID = 0 1 2 3
+Lambda = 1
+Iterations = 1
+ProjectionFile = /path/to/tilt-series
+OutVolumeFile = /path/to/contrast-recon.em
+MarkerFile = /path/to/marker-file.em
+CtfFile = /path/to/ctf-file.em
+RecDimesions =  1856 1856 400           # Depends on sample
+VolumeShift = 0 0 0                     # Depends on sample
+VoxelSize = 4
+AddTiltAngle = 0
+AddTiltXAngle = 0
+UseFixPsiAngle = false
+PsiAngle = 0
+PhiAngle = 0                            # As determined by Clicker
+OverSampling = 4
+CtfMode = true                          # CTF is corrected
+CTFBetaFac = 0 0 0 0
+Cs = 2.7
+Voltage = 300
+IgnoreZShiftForCTF = false
+CTFSliceThickness = 50
+SkipFilter = true                       # Filter is used
+fourFilterLP = 400                      #
+fourFilterLPS = 100                     #
+fourFilterHP = 0                        # 
+fourFilterHPS = 0                       #
+SIRTCount = 1
+CorrectBadPixels = true
+BadPixelValue = 10
+Crop = 50 50 50 50
+CropDim = 10 10 10 10
+DimLength = 50 50
+CutLength = 10 10
+FP16Volume = false
+WriteVolumeAsFP16 = false
+ProjectionScaleFactor = 1
+ProjectionNormalization = std
+WBP = false
+MagAnisotropy = 0 1                    # Should be adjusted for the microscope-specific values
+```
+
+
+'''Refinement'''
+
+```bash
+#########################
+# General EmSART config #
+#########################
+CudaDeviceID = 0 1 2 3
+Lambda = 1
+Iterations = 1
+ProjectionFile = /path/to/tilt-series
+OutVolumeFile = /path/to/contrast-recon.em
+MarkerFile = /path/to/marker-file.em
+CtfFile = /path/to/ctf-file.em
+RecDimesions =  1856 1856 400           # Depends on sample
+VolumeShift = 0 0 0                     # Depends on sample
+VoxelSize = 4
+AddTiltAngle = 0
+AddTiltXAngle = 0
+UseFixPsiAngle = false
+PsiAngle = 0
+PhiAngle = 0                            # As determined by Clicker
+OverSampling = 4
+CtfMode = true                          # CTF is corrected
+CTFBetaFac = 0 0 0 0
+Cs = 2.7
+Voltage = 300
+IgnoreZShiftForCTF = false
+CTFSliceThickness = 50
+SkipFilter = true                       # Filter is used
+fourFilterLP = 400                      #
+fourFilterLPS = 100                     #
+fourFilterHP = 0                        # 
+fourFilterHPS = 0                       #
+SIRTCount = 1
+CorrectBadPixels = true
+BadPixelValue = 10
+Crop = 50 50 50 50
+CropDim = 10 10 10 10
+DimLength = 50 50
+CutLength = 10 10
+FP16Volume = false
+WriteVolumeAsFP16 = false
+ProjectionScaleFactor = 1
+ProjectionNormalization = std
+WBP = false
+MagAnisotropy = 0 1                    # Should be adjusted for the microscope-specific values
+
+#########################
+# EmSARTRefine-specific #
+#########################
+
+GroupMode = MaxDistance
+GroupSize = 0                          # Ignored when MaxDistance chosen
+MaxDistance = 100                      # Particles within 100vx are grouped
+MaxShift = 50                          # Maximum allowed shift is 50px  
+ScaleMotivelistPosition = 1            # 1 because motl has same resolution as refinement tomogram
+ScaleMotivelistShift = 1               # 1 because motl has same resolution as refinement tomogram
+SizeSubVol = 64                        # Particle size
+SpeedUpDistance = 100                  # Particles within 100vx will be assigned the same shift
+VoxelSizeSubVol = 4                    # Voxelsize of 2k tomogram with 8k images.
+Reference = /path/to/reference.em      
+MotiveList = /path/to/motivelist.em
+CCMapFileName = /path/to/output_ccmap_ # cc_maps are saved
+ShiftOutputFile = /path/to/shift.em
+```
+
+==Comments==
+
+
+[[Software | Category:Software]]

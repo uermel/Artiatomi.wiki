@@ -1,0 +1,13 @@
+==Image formats==
+* [[EM (file format) | *.em]]
+* [[MRC (file format) | *.mrc]] / [[MRC (file format) |*.mrcs]] / [[MRC (file format) |*.st]]
+* [[SER (file format) | *.ser]]
+* [[LSM (file format) | *.lsm]]
+
+==Text formats==
+* *.cfg
+* *.star
+* *.pdb
+* *.mmCIF
+
+

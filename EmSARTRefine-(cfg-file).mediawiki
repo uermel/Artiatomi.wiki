@@ -1,0 +1,49 @@
+The configuration file for projection matching using [[EmSARTRefine]] is a textfile. Individual entries are separated by newlines. 
+
+The general format is
+
+ Parameter = Value '''\n'''
+
+A configuration file for EmSARTRefine contains all entries of a [[EmSART (cfg file) | EmSART configuration file]] and additionally the entries below.
+
+==Content==
+
+MCHECK this entire table
+
+{| class="wikitable sortable"
+! scope="col" style="width: 10em;" | Parameter
+! scope="col" style="width: 50em;" class="unsortable" | Possible values
+! scope="col" style="width: 70em;" class="unsortable" | Description
+|-
+| GroupMode || MaxCount / MaxDistance / ByGroup  || Determines how subtomograms are grouped prior to projection matching. '''"MaxCount"''' - The n closest subtomograms are grouped (n = parameter 'GroupSize'). '''"MaxDistance"''' - All subtomograms below a threshold distance (parameter 'MaxDistance') are grouped. '''"ByGroup"''' - groups are determined by the value in row 20 of the [[Motivelist (file specification) | motivelist]]
+|-
+| GroupSize || 1 - nParts, ignored when GroupMode =/= 'GroupSize' || Number of subtomograms to be grouped with each matched subtomogram. 
+|-
+| MaxDistance || 1 - image size (pixel in tilt series image), ignored when GroupMode =/= 'MaxDistance' || Distance from matched subtomogram, within which all subtomograms will be grouped for matching
+|-
+| MaxShift || 10-100 (pixel in tilt series image) || Maximum shift allowed when matching subtomogram in projection.  
+|-
+| ScaleMotivelistPosition || 1 || Factor to scale the motivelist rows 8, 9, and 10 (x-, y-, z-coordinates in reconstruction). For instance, 2 if working with a motivelist from a 1k reconstruction, but a 2k reconstruction for refinement. It is recommended to refine with a motivelist of the same scale (factor = 1).
+|-
+| ScaleMotivelistShift || 1 || Factor to scale the motivelist rows 11, 12, and 13 (x-, y-, z-shifts determined by [[SubTomogramAverageMPI]]). For instance, 2 if working with a motivelist from a 1k reconstructiion, but a 2k reconstruction for refinement. It is recommended to refine with a motivelist of the same scale (factor = 1).
+|-
+| SizeSubVol || 32 / 64 / 128 / 256 (typical boxsizes) || MCHECK is this option needed here, and what does it do in this case??
+|-
+| SpeedUpDistance || 50-100 || Distance, within which particles are assigned the same shifts and skipped during the refinement process.
+|-
+| VoxelSizeSubVol || 1 / 2 / 4 / 8 (typical voxelsizes) || MCHECK is this option needed here, and what does it do in this case??
+|-
+| Reference || Path to .em-file containing reference volume || The reference file to be matched to each particle. This could be the average determined before refinement or a filtered protein structure. Should have mean = 0, std = 1, and should be relatively well masked if using the result of an averaging run to prevent influence of residual noise.
+|-
+| MotiveList || Path to .em-file containing [[Motivelist (file specification) | motivelist]] with particle positions/orientations || Motivelist containing the coordinates of the subtomograms in the reconstruction used for refinement, and the shifts and orientations as determined by [[SubTomogramAverageMPI]].
+|-
+| SupportingReferences || Paths to .em-file containing supporting reference volumes || The reference files of other proteins in the vicinity of the particles of interest. The shifts for these will not be stored, but they will be used for projection matching if they are close enough according to the group selection criterion.
+|-
+| SupportingMotiveLists || Path to .em-files containing supporting [[Motivelist (file specification) | motivelists]] with particle positions/orientations || Motivelist containing the coordinates of the supporting subtomograms in the reconstruction used for refinement, and the shifts and orientations as determined by [[SubTomogramAverageMPI]].
+|-
+| CCMapFileName || Location and prefix of cross-corelation maps to be saved, e.g. "/path/to/ccmap_" (leave empty if not desired) || Output location of files containing the result of cross-correlating each group of oriented references with the repsective region of each projection.
+|-
+| ShiftOutputFile || Location to save [[Shiftfile (file specification) | shiftfile]] || Output location of the file containing the [[Shiftfile (file specification) | shifts]] for each particle in x- and y-direction with respect to the old alignment in the configs marker file.
+|-
+| MultiPeakDetection || true/false || Use only when refining one piece of a periodically repeating structure. Chooses the closest peak to the center of the cc-volume.
+|}

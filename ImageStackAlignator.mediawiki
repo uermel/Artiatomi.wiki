@@ -1,0 +1,73 @@
+General information
+
+==Installation==
+
+
+==Algorithm==
+
+'''ImageStackAlignator''' corrects images for common image aberrations and can align dose fractionation stacks in two steps using different algorithms. 
+
+Before aligning, dead pixels and dead K2 detector sectors are corrected. Dead pixels (pixels reporting values above a given threshold) are corrected by setting them to 0 MCHECK. Dead sectors are masked during cross-correlation, subsequent to cross-correlation and summing, pixels values in the regions which contain a dead sector in one of the frames are adjusted to fit the intensity distribution of the rest of the image MCHECK --> how?.
+
+In the first round of alignment, each frame is cross-correlated to all other frames. The matrix of cc-peak locations is subjected to a minimization and cross-validation algorithm (MCHECK --> what algorithm), which returns an error score describing the discrepancy in peak locations across all pairwise combinations. After matrix optimization, the frames are moved such that the global applied movement is minimal (see example below).
+
+                           +
+ Determined shifts         |   Applied shifts
+                           |
+ Frame 1:  0;  0           |   Frame 1:  -10; -10
+                           |
+ Frame 2:  5;  5           |   Frame 2:   -5;  -5
+                           |
+ Frame 3: 10; 10           |   Frame 3:    0;   0
+                           |
+ Frame 4: 15; 15           |   Frame 4:    5;   5
+                           |
+ Frame 5: 20; 20           |   Frame 5:   10;  10
+                           +
+In the second round of alignment, each frame is cross-correlated to the sum of all other frames (with shifts from round 1 applied). Frames are then shifted according to the determined cc-peaks. This process is repeated until no change can be determined anymore or 10 iterations are reached. The frames are then summed according to the determined shifts without further changes.
+
+In case of stacks with many, low-exposure frames, it is possible to skip the first round of alignment, as it is not useful in this case and requires an exceedingly long time. In this case, summing groups of frames before alignment is also possible, in order to increase signal for cross-correlation.
+
+==Parameters==
+First argument passed is the input file name, either a single MRC file or a [[SerialEM]] mdoc-file with a list of all MRC files in a tilt series. If a mdoc file provided, the second parameter must be "-a".
+
+{| class="wikitable"
+|-
+! Parameter !! Default !! Description
+|-
+| -a || N/A || Flag for a entire tilt series and not a single file.
+|-
+| -lp || 400 || Low pass filter in pixels
+|-
+| -lps || 100 || Low pass filter sigma in pixels
+|-
+| -hp || 0 || High pass filter in pixels
+|-
+| -hps || 0 || High pass filter sigma in pixels
+|-
+| -p || N/A || Patch size to track. Well currently this option is not used, always the full frame is correlated!
+|-
+| -m || 1000 || Maximum shift allowed per frame in the first shift determination step.
+|-
+| -dp || 250 || Dead pixel threshold. Pixel values above this value are considered as dead / wrong pixels and are removed.
+|-
+| -d || 0 || Device ID of the GPU to use.
+|-
+| -o || Input + "Alig.st" || Name of the MRC file used for output.
+|-
+| -g || 0 || Group stack images together in the second step in case of extreme low dose.
+|-
+| -zeroShift || N/A || Assume only little shift and skip the first step, usefull for the -g option.
+|-
+| -interpol || NN || "NN" for Nearest neighbour, "bilinear" for bilinear or "cubic" for cubic interpolation. As we don't search for sub-pixel precise shifts, the higher order interpolations don't make sense.
+|}
+
+==Usage==
+
+===Example===
+```
+./ImageStackAlignator TiltSeries.mrc.mdoc -a -lp 400 -lps 100 -hp 50 -hps 15 -m 100
+```
+==Comments==
+
+[[Software | Category:Software]]

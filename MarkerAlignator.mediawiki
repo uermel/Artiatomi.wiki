@@ -1,0 +1,16 @@
+A command line tool to align marker files, provided either as EM-file (old TOM-toolbox format) or a set of IMOD marker files (*.fid, *.tlt, *.prexg). In theory, one could also convert the final IMOD alignment files, but this turned out to be ambiguous due to post-processing in IMOD, why we prefer to align the tilt-series independently from the clicked positions in the micrographs. Soon to be replaced with a new, faster version.
+
+==Installation==
+
+
+==Algorithm==
+
+==Parameters==
+
+==Usage==
+
+===Example===
+
+==Comments==
+
+[[Software | Category:Software]]

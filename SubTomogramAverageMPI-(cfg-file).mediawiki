@@ -1,0 +1,67 @@
+The configuration file for aligning and averaging subtomograms using [[SubTomogramAverageMPI]] is a text file. Individual entries are separated by newlines. 
+
+The general format is
+
+ Parameter = Value '''\n'''
+
+== Content ==
+
+{| class="wikitable sortable"
+! scope="col" style="width: 10em;" | Parameter
+! scope="col" style="width: 50em;" class="unsortable" | Possible values
+! scope="col" style="width: 70em;" class="unsortable" | Description
+|-
+| CudaDeviceID || For a default four GPU setup: 0 1 2 3	 || List of the device IDs to use.
+|-
+| MotiveList || Location and prefix of motivelists to be loaded/saved, e.g. "/path/to/motl_"	 || Example
+|-
+| WedgeFile || Location of .em-file containing missing wedge filter || Example
+|-
+| Particles || Location and prefix of subtomograms to be loaded, e.g. "/path/to/particle_" || Example
+|-
+| WedgeIndices || Example || Example
+|-
+| Classes || integer separated by spaces || Example
+|-
+| MultiReference || Example || Example
+|-
+| PathWin || Example || Example
+|-
+| PathLinux || Example || Example
+|-
+| Reference || Location and prefix of references to be loaded/saved, e.g. "/path/to/ref_" || Example
+|-
+| Mask || Location of .em-file containing mask volume || Example
+|-
+| MaskCC || Location of .em-file containing cc-filter for translation || Example
+|-
+| NamingConvention || TomoParticle / empty || Example
+|-
+| StartIteration || 1 (or the desired starting point) || Example
+|-
+| EndIteration || 2, 3, .., n (to stop after the n-1 iteration) || Example
+|-
+| AngIter || 0-180 || Example
+|-
+| AngIncr || 0-180 || Example
+|-
+| PhiAngIter || 0-180 || Example
+|-
+| PhiAngIncr || 0-180 || Example
+|-
+| LowPass || 1 - box size || Example
+|-
+| HighPass || 0 - box size || Example
+|-
+| Sigma || 0 - box size || Example
+|-
+| ClearAngles || true/false || Example
+|-
+| BestParticleRatio || 0-1 || Example
+|-
+| ApplySymmetry || true/false || See source code
+|-
+| CouplePhiToPsi || true/false || Example
+|-
+| RotateMaskCC || true/false || Rotate the maskCC
+|}

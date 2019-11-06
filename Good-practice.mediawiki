@@ -1,0 +1,94 @@
+When analyzing tomographic data using our in-house software many files of many types are generated that are not intrinsically linked to each other. For a lack of a record management system it is therefore essential that one keeps their analysis organized, such that it can be easily understood and repeated once time has passed. The following instructions are suggestions and examples of how this has been handled in the past.
+
+
+==Reconstructions==
+
+===Naming===
+
+When naming reconstructions and reconstruction config-files, it is suggested to include resolution, oversampling, supersampling and ctf-mode in the filename to ease later processing. For example as:
+
+ tomo_2_2k_oss5_ss1_ctf1.cfg
+ tomo_2_2k_oss5_ss1_ctf1.em
+
+Reconstructions and config-files should always have the same name for easy identification. Once a config file has been created using the reconstruction assistant of [[Clicker]], config files should only be modified in batch when working with large amounts of data. For this purpose, the matlab function '''modify_cfgs''' is useful:
+
+```matlab
+artia.cfg.modify({'oldcfg.cfg'}, {'newcfg.cfg'}, ...
+               'Parameter1', {'Value1'}, ...
+               'Parameter2', {'Value2'});
+```
+
+==Subtomogram alignment== 
+
+===Folder Structure===
+
+When performing subtomogram alignment using [[SubTomogramAverageMPI]] the folder structures and file name conventions below have been established by members of the group. Using this strategy has a number of advantages:
+
+* The '''OtherInputs'''-folder always contains all necessary volumes within the averaging project
+* The config files that correspond to a certain iteration canbe easily identified
+* Specifying box size, radius of the sphere, gaussian sigma, wedge angle, etc. in the filename makes identification, re-use and re-creation of mask/maskcc/wedge-files easier/possible.
+* By leaving the '''parts''' folder a level above the '''motls'''/'''refs'''-folders disk-space can be saved by avoiding duplication, while still maintaining order and separating different alignment strategies.
+
+ Single Averaging Project            +     Averaging project with different motls/refs
+                                     |
+ '''Parent Directory'''                    |     '''Parent Directory'''
+ +                                   |     +
+ |                                   |     |
+ +---->'''motls'''                         |     +---->'''parts'''
+ |     +                             |     |     +
+ |     |                             |     |     |
+ |     +--->''motl_1.em''                |     |     +--->''part_1_1.em''
+ |     |                             |     |     |
+ |     +--->''motl_2.em''                |     |     +--->''part_1_2.em''
+ |     |                             |     |     |
+ |     +--->''motl_'''n'''.em''                |     |     +--->''part_'''j'''_'''i'''.em''
+ |                                   |     |
+ +---->'''parts'''                         |     +---->'''AvgName_Cond1'''
+ |     +                             |     |     +
+ |     |                             |     |     |
+ |     +--->''part_1_1.em''              |     |     +--->'''motls'''
+ |     |                             |     |     |
+ |     +--->''part_1_2.em''              |     |     +--->'''refs'''
+ |     |                             |     |     |
+ |     +--->''part_'''j'''_'''i'''.em''              |     |     +--->''config_Cond1.cfg''
+ |                                   |     |
+ +---->'''refs'''                          |     +---->'''AvgName_Cond2'''
+ |     +                             |     |     +
+ |     |                             |     |     |
+ |     +--->''ref_1.em''                 |     |     +--->'''motls'''
+ |     |                             |     |     |
+ |     +--->''ref_2.em''                 |     |     +--->'''refs'''
+ |     |                             |     |     |
+ |     +--->''ref_'''n'''.em''                 |     |     +--->''config_Cond2.cfg''
+ |                                   |     |
+ +---->'''OtherInputs'''                   |     +---->'''AvgName_CondN'''
+ |     +                             |     |     +
+ |     |                             |     |     |
+ |     +--->''mask_'''b'''_'''r'''_'''g'''.em''            |     |     +--->'''motls'''
+ |     |                             |     |     |
+ |     +--->''maskcc_'''b'''_'''r'''.em''            |     |     +--->'''refs'''
+ |     |                             |     |     |
+ |     +--->''wedge_'''b'''_'''a'''.em''             |     |     +--->''config_Cond2.cfg''
+ |                                   |     |
+ |                                   |     +---->'''OtherInputs'''
+ +----->''config_'''s1'''_'''e1'''.cfg''             |     |     +
+ |                                   |     |     |
+ +----->''config_'''s2'''_'''e2'''.cfg''             |     |     +--->''mask_'''b'''_'''r'''_'''g'''.em''
+ |                                   |     |     |
+ +----->''config_'''s3'''_'''e3'''.cfg''             |     |     +--->''maskcc_'''b'''_'''r'''.em''
+                                     |     |     |
+                                     |     |     +--->''wedge_'''b'''_'''a'''.em''
+                                     |
+ +-------------------------------------------------------------------------+
+ 
+ n - Number of iterations             g  - Sigma of gaussian
+ 
+ j - Tomogram number                  a  - Missing angle
+ 
+ i - Particle number                  s# - start iteration
+ 
+ b - Box size                         e# - end iteration
+ 
+ r - Radius
+ 
+ '''Foldername'''                           ''Filename''
