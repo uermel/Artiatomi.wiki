@@ -2,7 +2,7 @@
 
 ==Specification==
 
-Motivelists are 20-by-n matrices of type double for n subtomograms. Depending on the '''NamingConvention''' used in [[SubTomogramAveragingMPI]], the motivelist structure differs for reasons of legacy support. The NamingConvention '''TomoParticle''' is the preferred variant and should always be used.
+Motivelists are 20-by-n matrices of type double for n subtomograms. Depending on the '''NamingConvention''' used in [[SubTomogramAverageMPI]], the motivelist structure differs for reasons of legacy support. The NamingConvention '''TomoParticle''' is the preferred variant and should always be used.
 
 ===NamingConvention TomoParticle===
 
