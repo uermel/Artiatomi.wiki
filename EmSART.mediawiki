@@ -60,25 +60,12 @@ Reconstructed tomogram in [[EM (file format) | .em format]].
 
 ==Usage==
 The program can be directly executed from the command line to reconstruct a single tomogram, or it can be executed using a bash-script (.sh-file) to reconstruct multiple tomograms.<br />
-In order to prevent crashes of the program because of a problem with the ssh connection, it is advisable to open a screen on the GPU-machine and to execute the program in the screen.
-
-```bash
-ssh GPU-machine-IP
-screen
-```
-
-The screen will stay active even if the ssh connection gets interrupted. In such a case one can resume the previous session using:
-
-```bash
-screen -r
-```
 
 
 ===Command Line Execution for single Reconstruction - single-GPU===
 If one wants to use only one GPU, the program can be executed directly without using MPI:
 
 ```bash
-ssh GPU-machine-IP
 ./EmSART -u config-file.cfg
 ```
 
@@ -86,10 +73,9 @@ ssh GPU-machine-IP
 If one wants to use more than one GPU, the program needs to be executed with openMPI:
 
 ```bash
-ssh GPU-machine-IP
 mpiexec -n MPIs EmSART -u config-file.cfg
 ```
-
+The GPU device IDs to be used should be setup correctly in the [[EmSART (cfg file) | config-file]].
 
 ===Bash-Script Execution for multiple Reconstructions===
 In order to reconstruct multiple tomograms one has to generate a bash-script first. This can be done using a text editor or a script. An example script-file could look like this:
@@ -107,7 +93,6 @@ mpiexec -n MPIs EmSART -u config-file2.cfg
 mpiexec -n MPIs EmSART -u config-file3.cfg
 ```
 
-
 After this file was generated (saved as a .sh file), one has to make it executable with the following command:
 
 ```bash
@@ -117,8 +102,6 @@ chmod -x bash-script.sh
 The file can then be used to run multiple reconstructions on a GPU-machine. (Remember to open a screen when reconstructing multiple tomograms!)
 
 ```bash
-ssh GPU-machine-IP
-screen
 ./bash-script.sh
 ```
 
@@ -132,7 +115,7 @@ In preparation for such an execution, one needs to set up [[ssh | passwordless l
 10.10.12.146 slots=4
 ```
 
-The program can than be executed using the following command:
+The program can than be executed using the following command on one of the machines intended to bu used:
 
 ```bash
 mpiexec -n MPIs --hostfile link_to_hostfile EmSART -u config-file.cfg
