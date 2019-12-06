@@ -45,26 +45,10 @@ Detailed descriptions for all parameters in the [[EmSartSubvolumes (cfg file) | 
 
 ==Usage==
 
-The program can be directly executed from the command line to reconstruct subtomograms from a single tilt serries, or it can be executed using a bash-script (.sh-file) to reconstruct subtomograms from multiple tilt series.<br />
-In order to prevent crashes of the program because of a problem with the ssh connection, it is advisable to open a screen on the GPU-machine and to execute the program in the screen.
-
-```bash
-ssh GPU-machine-IP
-screen
-```
-
-The screen will stay active even if the ssh connection gets interrupted. In such a case one can resume the previous session using:
-
-```bash
-screen -r
-```
-
-
 ===Command Line Execution for single batch reconstruction - single-GPU===
 If one wants to use only one GPU, the program can be executed directly without using MPI:
 
 ```bash
-ssh GPU-machine-IP
 ./EmSartSubvolumes -u config-file.cfg
 ```
 
@@ -72,7 +56,6 @@ ssh GPU-machine-IP
 If one wants to use more than one GPU, the program needs to be executed with openMPI:
 
 ```bash
-ssh GPU-machine-IP
 mpiexec -n MPIs EmSartSubvolumes -u config-file.cfg
 ```
 
@@ -103,13 +86,8 @@ chmod -x bash-script.sh
 The file can then be used to run multiple reconstructions on a GPU-machine. (Remember to open a screen when reconstructing multiple tomograms!)
 
 ```bash
-ssh GPU-machine-IP
-screen
 ./bash-script.sh
 ```
-
-
-MCHECK --> is the following section necessary??
 
 ===Multi-GPU execution on different hosts===
 If a high number of tomograms needs to be reconstructed and especially if they are reconstructed with low/medium binning, it might be helpful to use more than one GPU-machine.<br />
