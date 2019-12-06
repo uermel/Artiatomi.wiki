@@ -11,57 +11,55 @@ The general format is
 ! scope="col" style="width: 50em;" class="unsortable" | Possible values
 ! scope="col" style="width: 70em;" class="unsortable" | Description
 |-
-| CudaDeviceID || For a default four GPU setup: 0 1 2 3	 || List of the device IDs to use.
+| CudaDeviceID || For a default 4 GPU setup: 0 1 2 3	 || List of the device IDs to use.
 |-
-| MotiveList || Location and prefix of motivelists to be loaded/saved, e.g. "/path/to/motl_"	 || Example
+| MotiveList || "/path/to/motl_" || Prefix of motivelists to be loaded/saved at each iteration. 
 |-
-| WedgeFile || Location of .em-file containing missing wedge filter || Example
+| WedgeFile || "/path/to/single_wedge.em" or "/path/to/wedge_" || Location of .em-file containing missing wedge filter or prefix of wedge-files if multiple wedges are used.
 |-
-| Particles || Location and prefix of subtomograms to be loaded, e.g. "/path/to/particle_" || Example
+| Particles || "/path/to/particle_" || Prefix of subtomograms to be loaded.
 |-
-| WedgeIndices || Example || Example
+| WedgeIndices || empty or "1 2 3 ..." || Indeces used to build wedge file name. Are read from motivelist(7, :) at runtime, but need to be pre-loaded here. If a single wedge file is used this should be empty.
 |-
-| Classes || integer separated by spaces || Example
+| Classes || empty or "1 2 3 ..." || Classes to include in the average. Subtomograms that have one of these numbers listed in motivelist(20, :) are included.
 |-
-| MultiReference || Example || Example
+| MultiReference || true/false || Use multi-reference mode. In this mode subtomograms are aligned to multiple references and assigned to the one with highest CCC-value. Multiple reference-prefixes need to be specified in the Reference option if "true", separated by a semicolon.
 |-
-| PathWin || Example || Example
+| Reference || "/path/to/ref_" || Prefix of references to be loaded/saved. If multi-reference mode is used, multiple prefixes can be separated using semicolons.
 |-
-| PathLinux || Example || Example
+| Mask || "/path/to/mask.em" || Location of .em-file containing mask volume
 |-
-| Reference || Location and prefix of references to be loaded/saved, e.g. "/path/to/ref_" || Example
+| MaskCC || "/path/to/maskCC.em" || Location of .em-file containing cc-filter for translation
 |-
-| Mask || Location of .em-file containing mask volume || Example
+| NamingConvention || TomoParticle / empty || Subtomogram naming convention. If "TomoParticle", filenames are build from the from the particle-prefix and motivelist(5, :), motivelist(6, :) (i.e. Tomogram- and Particle-IDs).
 |-
-| MaskCC || Location of .em-file containing cc-filter for translation || Example
+| StartIteration || 1 || The iteration number of the starting reference. I.e. for 1, "/path/to/ref_1.em" will be used.
 |-
-| NamingConvention || TomoParticle / empty || Example
+| EndIteration || 2, 3, .., n || The stopping iteration. I.e. with StartIteration 1 and EndIteration 5, there will be 5 iterations run and the last generated reference will be "/path/to/ref_5.em".
 |-
-| StartIteration || 1 (or the desired starting point) || Example
+| AngIter || 0 .. 180 || Number of angular sampling points for Psi- and Theta-Angles.
 |-
-| EndIteration || 2, 3, .., n (to stop after the n-1 iteration) || Example
+| AngIncr || 0 .. 180 || Increment between angular sampling points for Psi- and Theta-Angles.
 |-
-| AngIter || 0-180 || Example
+| PhiAngIter || 0 .. 180 || Number of angular sampling points for Phi-Angle.
 |-
-| AngIncr || 0-180 || Example
+| PhiAngIncr || 0 .. 180 || Increment between angular sampling points for Phi-Angle.
 |-
-| PhiAngIter || 0-180 || Example
+| LowPass || 1 .. (box size/2) || Radius of spherical low-pass filter in pixels
 |-
-| PhiAngIncr || 0-180 || Example
+| HighPass || 0 .. (box size/2) || Radius of spherical high-pass filter in pixels
 |-
-| LowPass || 1 - box size || Example
+| Sigma || 0 .. box size || Fall-off of both the high-pass and low-pass filters in pixels
 |-
-| HighPass || 0 - box size || Example
+| ClearAngles || true/false || If true, angles are reset to the value saved in the motivelist corresponding to the value in ClearAnglesIteration after each iteration (particles are still averaged with the orientations determined in the current iteration, but this can be used to limit rotation away from an original orientation). 
 |-
-| Sigma || 0 - box size || Example
+| ClearAnglesIteration || 1, 2, .., n || The iteration to be used for resetting angles.
 |-
-| ClearAngles || true/false || Example
-|-
-| BestParticleRatio || 0-1 || Example
+| BestParticleRatio || 0 .. 1 || Fraction of particles with highest CCC-value, which should be included in the average.
 |-
 | ApplySymmetry || true/false || See source code
 |-
-| CouplePhiToPsi || true/false || Example
+| CouplePhiToPsi || true/false || Couple Phi- and Psi-Angles when determining sampling.
 |-
-| RotateMaskCC || true/false || Rotate the maskCC
+| RotateMaskCC || true/false || Rotate the maskCC-volume. Useful if it's not spherical (e.g. for membrane proteins).
 |}
