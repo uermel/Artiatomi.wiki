@@ -48,26 +48,10 @@ Detailed descriptions for all parameters in the [[EmSARTRefine (cfg file) | conf
 
 ==Usage==
 
-The program can be directly executed from the command line to refine particles from a single tomogram, or it can be executed using a bash-script (.sh-file) to refine particles of multiple tomograms.<br />
-In order to prevent crashes of the program because of a problem with the ssh connection, it is advisable to open a screen on the GPU-machine and to execute the program in the screen.
-
-```bash
-ssh GPU-machine-IP
-screen
-```
-
-The screen will stay active even if the ssh connection gets interrupted. In such a case one can resume the previous session using:
-
-```bash
-screen -r
-```
-
-
 ===Command Line Execution for single Refinement - single-GPU===
 In general, execution on a single GPU will be fastest for most applications (i.e. using 8k images, 1k- or 2k-reconstructions and moderate numbers of particles). Execution on multiple GPUs would slow down this process due to the overhead created by splitting the task. Only in special cases (size of reconstruction larger than available GPU RAM) does the execution on multiple GPUs make sense. 
 
 ```bash
-ssh GPU-machine-IP
 ./EmSARTRefine -u config-file.cfg
 ```
 
@@ -76,7 +60,6 @@ ssh GPU-machine-IP
 If one wants to use more than one GPU (not recommended in most cases), the program needs to be executed with openMPI:
 
 ```bash
-ssh GPU-machine-IP
 mpiexec -n MPIs EmSARTRefine -u config-file.cfg
 ```
 
