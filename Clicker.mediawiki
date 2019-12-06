@@ -24,25 +24,6 @@ Tilt series alignment, once fiducials have been clicked, is done through [[Marke
 
 ==Usage==
 
-===Start-Up===
-To open ''Clicker'' and for the sake of convenience, an adaptation of the '''.bashrc''' file is needed.
-Make a '''run_clicker.sh''' file containing the following: 
-```bash
-#!/bin/bash 
-cd /home/kunz/NewClicker/Linux
-./Clicker
-```
-Make this file as an executable by entering into the terminal the following:
-```bash
-chmod +x run_clicker.sh
-```
-Add to the '''.bashrc''' file the following alias
-```bash
-alias clicker='/home/YOUR_USER_NAME/run_clicker.sh'
-```
-Open a terminal and enter ''clicker''. The user interface should appear:
-[[File:Clicker .png|thumb|center|Clicker interface after start-up.]]
-
 ===View single frame image or tilt stack===
 
 EM-data can be opened using the file dialogs from the '''File -> Open ...'''-menu.
@@ -164,14 +145,5 @@ This errors can reveal problems of the tilt series, for example, a particular go
 
 The reconstruction assistant creates the configuration file ([[EmSART (cfg file)]]) needed for running [[EmSART]]. Never the less it allows also reconstructions by WBP and WBP with high contrast.
 
-==Example==
-
-==Comments==
-
-In my opinion, there are still some visual improvements that can be done for the UI. 
-For example, I would like to have the '''New'''-button on the left side of the '''Add'''-button still it has something to do with the gold bead marker. So directly under the '''Markers:'''-box. 
-Also, the gold bead marker images, the crop size box and the marker size would belong there.
-
-The box for the total number of iteration would be better placed under/on the right from 'switch at iteration'. 
 
 [[Software | Category:Software]]
