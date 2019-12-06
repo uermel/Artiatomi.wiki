@@ -2,4 +2,4 @@
 
 ==Specification==
 
-Shiftfiles are M x N x 2 matrices of type double for N projections and M fiducials. For each particle, the X and Y shift are stored for each projection in the last dimension as [X Y].
+Shiftfiles are M x N x 2 matrices of type double for N projections and M fiducials. For each particle, the X and Y shift are stored for each projection in the last dimension as duplets (X, Y).
