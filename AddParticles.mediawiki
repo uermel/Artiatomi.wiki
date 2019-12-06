@@ -1,11 +1,51 @@
-General information
+'''AddParticles''' is a command line program used for subtomogram averaging. Sources, output destinations and parameters are defined in a Artiatomi-style [[SubTomogramAverageMPI (cfg file) | config-file]] (in the same format as for the [[SubTomogramAverageMPI]] tool, which is provided to the program as a command line argument. 
+
+AddParticles is intended for easy generation of initial references from particle lists and subtomograms.
+
 
 ==Installation==
-
+===System Requirements===
+* nVidia CUDA 8.0 toolkit 
+* Multiple GPUs with a total memory size of the volume to reconstruct (16 or 32 bits per voxel) + some memory for the projection images. (We use four GeForce Titan X with 12 GByte each).
+* Enough RAM on host: There is no hard limit, but the more memory is available, the bigger the reconstruction can be.
+* OpenMPI 1.10.2 installed for multi-GPU support.
 
 ==Algorithm==
 
 ==Parameters==
+===Input to the Program===
+====General Requirements====
+{| class="wikitable"
+|-
+! File !! Format !! Information !! Output from
+|-
+| Subtomograms || [[EM (file format) | .em]] || Subtomograms to be aligned (density is dark) || Matlab function artia.particle.extract_write
+|-
+| [[Motivelist | Motivelist]] || [[EM (file format) | .em]] || Particle list file || Particle picking pipeline.
+|-
+| Reference || [[EM (file format) | .em]] || Initial reference to align subtomograms to. || [[AddParticles]] or manual generation.
+|-
+| Wedge-Filter || [[EM (file format) | .em]] || Fourier space filter to use for missing wedge correction || Matlab functions artia.wedge.primitive and artia.wedge.dose_weighted
+|-
+| Mask || [[EM (file format) | .em]] || Mask to be applied to particles || Matlab functions in artia.mask
+|-
+| MaskCC || [[EM (file format) | .em]] || Filter to be applied to raw CC-maps to limit translational freedom || Matlab functions in artia.mask
+|-
+| [[SubTomogramAverageMPI (cfg file) | config-file]] || .cfg || file to set all parameters that are used by the program || manual generation or matlab function artia.cfg.write
+|}
+
+
+====Command Line Input====
+{| class="wikitable"
+|-
+| -n MPIs      || Set a number for MPIs. This describes how many MPI-processes are spawned by the program. The number has to be related to the number of CUDA devices specified in the [[EmSART (cfg file) | config-file]].
+|-
+| -u [[SubTomogramAverageMPI (cfg file) | config-file]].      || Give the path to the [[SubTomogramAverageMPI (cfg file) | config-file]]. The [[SubTomogramAverageMPI (cfg file) | config-file]] contains all further parameters that are necessary for the execution of the program.
+|}
+
+
+====Config-File Input====
+Detailed descriptions for all parameters in the [[SubTomogramAverageMPI (cfg file) | config-file]] can be found on the [[SubTomogramAverageMPI (cfg file) | respective page]].
 
 ==Usage==
 
