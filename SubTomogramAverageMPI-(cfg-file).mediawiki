@@ -4,6 +4,14 @@ The general format is
 
  Parameter = Value '''\n'''
 
+== Conventions ==
+
+# Filenames for particles, averaged volumes (references), motivelists, and in some cases wedges are stated as prefixes terminated with an underscore. The full filenames are built on runtime based on the current iteration or information provided in the particle lists.
+
+# Rotations follow ZXZ convention, and are parametrized by euler angles Phi - Theta - Psi in that order. 
+
+# Particle names are based on rows 4, or 5 and 6 of the particle list. If '''NamingConvention''' "TomoParticle" is used names are built as "/path/to/part_{row5}_{row6}.em", otherwise they're build using row 4 as "/path/to/part_{row4}.em".
+
 == Content ==
 
 {| class="wikitable sortable"
